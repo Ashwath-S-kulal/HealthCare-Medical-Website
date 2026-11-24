@@ -22,12 +22,16 @@ import DoctorProfile from "./Components/Doctorprofile.jsx";
 import MedicineFinderOurData from "./pages/MedicineFinderOurData.jsx";
 import PatientForm from "./pages/Patient.jsx";
 import Diet from "./pages/Diet.jsx";
+import NetworkStatus from "./Components/NetworkStatus.jsx";
 
 function App() {
 
 
   return (
     <BrowserRouter>
+
+     <NetworkStatus />
+
       <div className="min-h-screen bg-gray-50">
         <ScrollToTop />
         <Routes>
