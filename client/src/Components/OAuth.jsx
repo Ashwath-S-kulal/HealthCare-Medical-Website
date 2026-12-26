@@ -40,27 +40,47 @@ export default function OAuth() {
   //   }
   // }
 
-  const handleGoogleClick = async () => {
-  alert("1. Button clicked");
+  const handleGoogleClick = () => {
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
 
-  try {
-    const provider = new GoogleAuthProvider();
-    const auth = getAuth(app);
+  provider.setCustomParameters({
+    prompt: "select_account",
+  });
 
-    alert("2. Firebase initialized");
+  signInWithPopup(auth, provider)
+    .then(async (result) => {
+      const res = await fetch(
+        `${import.meta.env.VITE_BASE_URI}/api/auth/google`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: result.user.displayName,
+            email: result.user.email,
+            photo: result.user.photoURL,
+          }),
+        }
+      );
 
-    const result = await signInWithPopup(auth, provider);
+      const data = await res.json();
 
-    alert("3. Google login successful: " + result.user.email);
+      if (!res.ok) {
+        throw new Error(data.message || "Backend login failed");
+      }
 
-  } catch (error) {
-    alert(
-      "FIREBASE ERROR:\n" +
-      error.code + "\n" +
-      error.message
-    );
-  }
+      localStorage.setItem("token", data.token);
+      dispatch(signInSuccess(data));
+      navigate("/");
+    })
+    .catch((error) => {
+      console.error("Google OAuth error:", error.code, error.message);
+      alert(`${error.code}: ${error.message}`);
+    });
 };
+
   return (
     <button
       type="button"
