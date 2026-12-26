@@ -8,45 +8,63 @@ import { ArrowRight } from 'lucide-react';
 export default function OAuth() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  // const handleGoogleClick = async () => {
+  //   try {
+  //     console.log("Clicked Oauth")
+  //     const provider = new GoogleAuthProvider();
+  //     const auth = getAuth(app);
+  //     const result = await signInWithPopup(auth, provider);
+  //     const res = await fetch(`${import.meta.env.VITE_BASE_URI}/api/auth/google`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         name: result.user.displayName,
+  //         email: result.user.email,
+  //         photo: result.user.photoURL
+  //       }),
+  //     });
+
+  //     const data = await res.json();
+  //     localStorage.setItem("token", data.token);
+
+  //     console.log(data);
+  //     console.log(res);
+  //     dispatch(signInSuccess(data));
+  //     navigate('/');
+
+
+  //   } catch (error) {
+  //     console.log("Cloud not login with google", error);
+  //   }
+  // }
+
   const handleGoogleClick = async () => {
-    try {
-      console.log("Clicked Oauth")
-      const provider = new GoogleAuthProvider();
-      const auth = getAuth(app);
-      const result = await signInWithPopup(auth, provider);
-      const res = await fetch(`${import.meta.env.VITE_BASE_URI}/api/auth/google`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: result.user.displayName,
-          email: result.user.email,
-          photo: result.user.photoURL
-        }),
-      });
+  alert("1. Button clicked");
 
-      const data = await res.json();
-      localStorage.setItem("token", data.token);
+  try {
+    const provider = new GoogleAuthProvider();
+    const auth = getAuth(app);
 
-      console.log(data);
-      console.log(res);
-      dispatch(signInSuccess(data));
-      navigate('/');
+    alert("2. Firebase initialized");
 
+    const result = await signInWithPopup(auth, provider);
 
-    } catch (error) {
-      console.log("Cloud not login with google", error);
-    }
+    alert("3. Google login successful: " + result.user.email);
+
+  } catch (error) {
+    alert(
+      "FIREBASE ERROR:\n" +
+      error.code + "\n" +
+      error.message
+    );
   }
+};
   return (
     <button
       type="button"
-      // onClick={handleGoogleClick}
-      onClick={() => {
-    alert("BUTTON CLICKED");
-    console.log("BUTTON CLICKED");
-  }}
+      onClick={handleGoogleClick}
       
       className="w-full flex items-center justify-center gap-3 bg-white border border-[#e2e8f0] py-3 px-6 rounded-full transition-all hover:bg-slate-50 hover:border-slate-300 shadow-sm group"
     >
