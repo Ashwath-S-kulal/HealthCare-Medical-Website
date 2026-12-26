@@ -42,7 +42,12 @@ export default function OAuth() {
   return (
     <button
       type="button"
-      onClick={handleGoogleClick}
+      // onClick={handleGoogleClick}
+      onClick={() => {
+    alert("BUTTON CLICKED");
+    console.log("BUTTON CLICKED");
+  }}
+      
       className="w-full flex items-center justify-center gap-3 bg-white border border-[#e2e8f0] py-3 px-6 rounded-full transition-all hover:bg-slate-50 hover:border-slate-300 shadow-sm group"
     >
       <svg
