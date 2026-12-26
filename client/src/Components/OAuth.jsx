@@ -35,22 +35,19 @@ export default function OAuth() {
 
   // Get Google login result after redirect
 
+
 useEffect(() => {
-  const checkGoogleLogin = async () => {
-    console.log("STEP 1: Checking Firebase redirect result");
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    console.log("FIREBASE AUTH STATE:", user);
+
+    if (!user) {
+      console.log("No authenticated user");
+      return;
+    }
+
+    console.log("Authenticated:", user.email);
 
     try {
-      const result = await getRedirectResult(auth);
-
-      console.log("STEP 2: Firebase redirect result:", result);
-
-      if (!result) {
-        console.log("NO REDIRECT RESULT FOUND");
-        return;
-      }
-
-      console.log("STEP 3: Firebase user:", result.user.email);
-
       const response = await fetch(
         `${import.meta.env.VITE_BASE_URI}/api/auth/google`,
         {
@@ -59,44 +56,32 @@ useEffect(() => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            name: result.user.displayName,
-            email: result.user.email,
-            photo: result.user.photoURL,
+            name: user.displayName,
+            email: user.email,
+            photo: user.photoURL,
           }),
         }
       );
 
-      console.log("STEP 4: Backend status:", response.status);
-
       const data = await response.json();
 
-      console.log("STEP 5: Backend data:", data);
+      console.log("BACKEND RESPONSE:", data);
 
       if (!response.ok) {
-        throw new Error(data.message || "Backend login failed");
-      }
-
-      if (!data.token) {
-        throw new Error("Backend token is missing");
+        throw new Error(data.message || "Backend error");
       }
 
       localStorage.setItem("token", data.token);
       dispatch(signInSuccess(data));
-
-      console.log("STEP 6: LOGIN SUCCESSFUL");
-
       navigate("/", { replace: true });
 
     } catch (error) {
-      console.error("AUTHENTICATION FAILURE:", error);
-      console.error("ERROR CODE:", error.code);
-      console.error("ERROR MESSAGE:", error.message);
+      console.error("BACKEND LOGIN ERROR:", error);
     }
-  };
+  });
 
-  checkGoogleLogin();
+  return () => unsubscribe();
 }, []);
-
 
   return (
     <button
