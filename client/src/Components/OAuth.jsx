@@ -1,89 +1,43 @@
-
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithRedirect,
-  getRedirectResult,
-  onAuthStateChanged,
-} from "firebase/auth";
-
-import { useEffect } from "react";
-import { app } from "../firebase";
-import { useDispatch } from "react-redux";
-import { signInSuccess } from "../redux/user/userSlice";
-import { useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { app } from '../firebase';
+import { useDispatch } from 'react-redux';
+import { signInSuccess } from '../redux/user/userSlice';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 export default function OAuth() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const auth = getAuth(app);
-
-  // Start Google login
-  const handleGoogleClick = () => {
-    const provider = new GoogleAuthProvider();
-
-    provider.setCustomParameters({
-      prompt: "select_account",
-    });
-
-    signInWithRedirect(auth, provider).catch((error) => {
-      console.error("Google redirect error:", error.code, error.message);
-      alert(error.message);
-    });
-  };
-
-  // Get Google login result after redirect
-
-
-useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (user) => {
-    console.log("FIREBASE AUTH STATE:", user);
-
-    if (!user) {
-      console.log("No authenticated user");
-      return;
-    }
-
-    console.log("Authenticated:", user.email);
-
+  const handleGoogleClick = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_BASE_URI}/api/auth/google`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: user.displayName,
-            email: user.email,
-            photo: user.photoURL,
-          }),
-        }
-      );
+      const provider = new GoogleAuthProvider();
+      const auth = getAuth(app);
+      const result = await signInWithPopup(auth, provider);
+      const res = await fetch(`${import.meta.env.VITE_BASE_URI}/api/auth/google`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: result.user.displayName,
+          email: result.user.email,
+          photo: result.user.photoURL
+        }),
+      });
 
-      const data = await response.json();
-
-      console.log("BACKEND RESPONSE:", data);
-
-      if (!response.ok) {
-        throw new Error(data.message || "Backend error");
-      }
-
+      const data = await res.json();
       localStorage.setItem("token", data.token);
+
+      console.log(data);
+      console.log(res);
       dispatch(signInSuccess(data));
-      navigate("/", { replace: true });
+      navigate('/');
+
 
     } catch (error) {
-      console.error("BACKEND LOGIN ERROR:", error);
+      console.log("Cloud not login with google", error);
     }
-  });
-
-  return () => unsubscribe();
-}, []);
-
+  }
   return (
     <button
       type="button"
@@ -122,5 +76,5 @@ useEffect(() => {
         className="text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5 transition-all"
       />
     </button>
-  );
+  )
 }
