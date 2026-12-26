@@ -34,53 +34,69 @@ export default function OAuth() {
   };
 
   // Get Google login result after redirect
-  useEffect(() => {
-    const handleRedirectResult = async () => {
-      try {
-        const result = await getRedirectResult(auth);
 
-        if (!result) return;
+useEffect(() => {
+  const checkGoogleLogin = async () => {
+    console.log("STEP 1: Checking Firebase redirect result");
 
-        console.log("Google authentication successful!");
+    try {
+      const result = await getRedirectResult(auth);
 
-        const res = await fetch(
-          `${import.meta.env.VITE_BASE_URI}/api/auth/google`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              name: result.user.displayName,
-              email: result.user.email,
-              photo: result.user.photoURL,
-            }),
-          }
-        );
+      console.log("STEP 2: Firebase redirect result:", result);
 
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.message || "Backend authentication failed");
-        }
-
-        if (!data.token) {
-          throw new Error("Backend did not return a token");
-        }
-
-        localStorage.setItem("token", data.token);
-
-        dispatch(signInSuccess(data));
-        navigate("/", { replace: true });
-
-      } catch (error) {
-        console.error("Google login error:", error.code, error.message);
-        alert(error.message);
+      if (!result) {
+        console.log("NO REDIRECT RESULT FOUND");
+        return;
       }
-    };
 
-    handleRedirectResult();
-  }, []);
+      console.log("STEP 3: Firebase user:", result.user.email);
+
+      const response = await fetch(
+        `${import.meta.env.VITE_BASE_URI}/api/auth/google`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: result.user.displayName,
+            email: result.user.email,
+            photo: result.user.photoURL,
+          }),
+        }
+      );
+
+      console.log("STEP 4: Backend status:", response.status);
+
+      const data = await response.json();
+
+      console.log("STEP 5: Backend data:", data);
+
+      if (!response.ok) {
+        throw new Error(data.message || "Backend login failed");
+      }
+
+      if (!data.token) {
+        throw new Error("Backend token is missing");
+      }
+
+      localStorage.setItem("token", data.token);
+      dispatch(signInSuccess(data));
+
+      console.log("STEP 6: LOGIN SUCCESSFUL");
+
+      navigate("/", { replace: true });
+
+    } catch (error) {
+      console.error("AUTHENTICATION FAILURE:", error);
+      console.error("ERROR CODE:", error.code);
+      console.error("ERROR MESSAGE:", error.message);
+    }
+  };
+
+  checkGoogleLogin();
+}, []);
+
 
   return (
     <button
